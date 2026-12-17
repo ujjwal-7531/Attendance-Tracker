@@ -80,3 +80,45 @@ def register_student(
     except Exception:
         db.rollback()
         raise
+    
+def get_registered_students(db: Session):
+
+    statement = (
+        select(
+            Student.id,
+            Student.name,
+            Student.roll_number,
+            FaceEmbedding.embedding
+        )
+        .join(
+            FaceEmbedding,
+            Student.id == FaceEmbedding.student_id
+        )
+        .where(FaceEmbedding.model_name == "buffalo_l")
+        .order_by(Student.id)
+    )
+
+    records = db.execute(statement).all()
+
+    students = []
+    embeddings = []
+
+    for student_id, name, roll_number, embedding in records:
+
+        students.append({
+            "id": student_id,
+            "name": name,
+            "roll_number": roll_number
+        })
+
+        embeddings.append(embedding)
+
+    if not embeddings:
+        return [], np.empty((0, 512), dtype=np.float32)
+
+    embeddings = np.asarray(
+        embeddings,
+        dtype=np.float32
+    )
+
+    return students, embeddings

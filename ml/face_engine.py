@@ -51,3 +51,30 @@ class FaceEngine:
     def calculate_similarity(self, embedding_a, embedding_b):
 
         return float(np.dot(embedding_a, embedding_b))
+    
+    def identify_student(
+        self,
+        live_embedding,
+        registered_embeddings,
+        threshold=0.60
+    ):
+
+        if len(registered_embeddings) == 0:
+            return None, None
+
+        similarities = np.dot(
+            registered_embeddings,
+            live_embedding
+        )
+
+        best_index = int(np.argmax(similarities))
+
+        best_score = float(similarities[best_index])
+
+        if not np.isfinite(best_score):
+            return None, None
+
+        if best_score >= threshold:
+            return best_index, best_score
+
+        return None, best_score

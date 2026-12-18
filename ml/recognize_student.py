@@ -3,6 +3,7 @@ import cv2
 from ml.face_engine import FaceEngine
 from backend.database import SessionLocal
 from backend.student_service import get_registered_students
+from ml.recognition_tracker import RecognitionTracker
 
 
 RECOGNITION_THRESHOLD = 0.60
@@ -23,6 +24,7 @@ def main():
 
     # Initialize recognition model
     engine = FaceEngine()
+    tracker = RecognitionTracker(required_frames=5)
 
     # Initialize webcam
     camera = cv2.VideoCapture(0)
@@ -62,19 +64,31 @@ def main():
 
                     student = students[index]
 
-                    label = (
-                        f"{student['name']} | {score:.3f}"
-                    )
+                    confirmed = tracker.update(student["id"])
 
-                    color = (0, 255, 0)
+                    if confirmed:
+
+                        label = f"{student['name']} | Confirmed"
+
+                        color = (0, 255, 0)
+
+                    else:
+
+                        label = (
+                            f"Verifying: "
+                            f"{tracker.frame_count}/"
+                            f"{tracker.required_frames}"
+                        )
+
+                        color = (0, 255, 255)
 
                 else:
 
-                    label = (
-                        f"Unknown | {score:.3f}"
-                        if score is not None
-                        else "Unknown"
-                    )
+                    tracker.reset()
+
+                    label = "Unknown"
+
+                    color = (0, 0, 255)
 
                     color = (0, 0, 255)
 
@@ -97,6 +111,7 @@ def main():
                 )
 
             elif len(faces) > 1:
+                tracker.reset()
 
                 cv2.putText(
                     frame,
@@ -109,6 +124,7 @@ def main():
                 )
 
             else:
+                tracker.reset()
 
                 cv2.putText(
                     frame,

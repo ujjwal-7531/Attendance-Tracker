@@ -295,3 +295,125 @@ def complete_session(
             status_code=400,
             detail=str(error)
         )
+
+@router.get("/history")
+def attendance_history(
+    db: Session = Depends(get_db),
+    teacher: Teacher = Depends(get_current_teacher)
+):
+
+    from sqlalchemy import func
+
+    statement = (
+        select(
+            AttendanceSession.id.label("session_id"),
+            AttendanceDate.date,
+            Subject.name.label("subject_name"),
+            Teacher.name.label("teacher_name"),
+            AttendanceSession.started_at,
+            AttendanceSession.completed_at,
+
+            func.count(
+                AttendanceRecord.id
+            ).label("total"),
+
+            func.count(
+                AttendanceRecord.id
+            ).filter(
+                AttendanceRecord.status == "PRESENT"
+            ).label("present"),
+
+            func.count(
+                AttendanceRecord.id
+            ).filter(
+                AttendanceRecord.status == "ABSENT"
+            ).label("absent")
+        )
+        .select_from(AttendanceSession)
+        .join(
+            AttendanceDate,
+            AttendanceSession.date_id == AttendanceDate.id
+        )
+        .join(
+            Subject,
+            AttendanceSession.subject_id == Subject.id
+        )
+        .join(
+            Teacher,
+            AttendanceSession.teacher_id == Teacher.id
+        )
+        .outerjoin(
+            AttendanceRecord,
+            AttendanceRecord.session_id == AttendanceSession.id
+        )
+        .where(
+            AttendanceSession.status == "COMPLETED"
+        )
+        .group_by(
+            AttendanceSession.id,
+            AttendanceDate.date,
+            Subject.name,
+            Teacher.name,
+            AttendanceSession.started_at,
+            AttendanceSession.completed_at
+        )
+        .order_by(
+            AttendanceDate.date.desc(),
+            AttendanceSession.completed_at.desc()
+        )
+    )
+
+    records = db.execute(statement).mappings().all()
+
+    return [dict(record) for record in records]
+
+@router.get("/sessions/{session_id}")
+def get_session_details(
+    session_id: int,
+    db: Session = Depends(get_db),
+    teacher: Teacher = Depends(get_current_teacher)
+):
+
+    statement = (
+        select(
+            AttendanceSession,
+            Subject.name,
+            AttendanceDate.date,
+            Teacher.name
+        )
+        .join(
+            Subject,
+            AttendanceSession.subject_id == Subject.id
+        )
+        .join(
+            AttendanceDate,
+            AttendanceSession.date_id == AttendanceDate.id
+        )
+        .outerjoin(
+            Teacher,
+            AttendanceSession.teacher_id == Teacher.id
+        )
+        .where(AttendanceSession.id == session_id)
+    )
+
+    result = db.execute(statement).first()
+
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found"
+        )
+
+    session, subject_name, attendance_date, teacher_name = result
+
+    return {
+        "session_id": session.id,
+        "date_id": session.date_id,
+        "date": attendance_date,
+        "subject_name": subject_name,
+        "teacher_id": session.teacher_id,
+        "teacher_name": teacher_name,
+        "status": session.status,
+        "started_at": session.started_at,
+        "completed_at": session.completed_at
+    }

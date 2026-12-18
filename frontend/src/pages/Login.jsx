@@ -45,7 +45,7 @@ export default function Login() {
       toast.error(
         typeof detail === "string"
           ? detail
-          : "Unable to sign in. Check your credentials and server."
+          : "Unable to sign in. Check your credentials and server.",
       );
     } finally {
       setSubmitting(false);
@@ -54,9 +54,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-5 py-10">
-
       <div className="w-full max-w-md">
-
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 mb-6"
@@ -66,34 +64,23 @@ export default function Login() {
         </Link>
 
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
-
           <div className="inline-flex bg-indigo-600 rounded-xl p-3">
             <ScanFace size={30} className="text-white" />
           </div>
 
-          <h1 className="mt-6 text-2xl font-bold">
-            Teacher Login
-          </h1>
+          <h1 className="mt-6 text-2xl font-bold">Teacher Login</h1>
 
           <p className="mt-2 text-sm text-slate-500">
             Sign in to manage your classroom attendance.
           </p>
 
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 space-y-5"
-          >
-
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium mb-2"
-              >
+              <label htmlFor="email" className="block text-sm font-medium mb-2">
                 Email address
               </label>
 
               <div className="relative">
-
                 <Mail
                   size={19}
                   className="absolute left-3 top-3.5 text-slate-400"
@@ -109,7 +96,6 @@ export default function Login() {
                   required
                   className="w-full border border-slate-200 rounded-lg py-3 pl-10 pr-4 outline-none focus:ring-2 focus:ring-indigo-500"
                 />
-
               </div>
             </div>
 
@@ -122,7 +108,6 @@ export default function Login() {
               </label>
 
               <div className="relative">
-
                 <LockKeyhole
                   size={19}
                   className="absolute left-3 top-3.5 text-slate-400"
@@ -141,19 +126,12 @@ export default function Login() {
 
                 <button
                   type="button"
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-3.5 text-slate-400"
                 >
-                  {showPassword ? (
-                    <EyeOff size={19} />
-                  ) : (
-                    <Eye size={19} />
-                  )}
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
-
               </div>
             </div>
 
@@ -171,9 +149,19 @@ export default function Login() {
                 "Sign In"
               )}
             </button>
-
           </form>
 
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+            <p className="text-sm text-slate-500">
+              Don't have an account?{" "}
+              <Link
+                to="/register-teacher"
+                className="text-indigo-600 font-semibold hover:underline"
+              >
+                Register as Teacher
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

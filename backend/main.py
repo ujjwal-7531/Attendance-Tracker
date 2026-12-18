@@ -9,11 +9,22 @@ from backend.routes import (
     public
 )
 
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from backend.limiter import limiter
+
 
 app = FastAPI(
     title="Attendance Tracker API",
     description="AI-Based Attendance Management System",
     version="1.0.0"
+)
+
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
 )
 
 

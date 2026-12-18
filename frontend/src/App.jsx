@@ -28,6 +28,9 @@ import AttendanceHistory from "./pages/teacher/AttendanceHistory";
 import Reports from "./pages/teacher/Reports";
 
 
+import RegisterTeacher from "./pages/RegisterTeacher";
+
+
 export default function App() {
   return (
     <Routes>
@@ -37,6 +40,11 @@ export default function App() {
       <Route path="/" element={<Home />} />
 
       <Route path="/login" element={<Login />} />
+
+      <Route
+        path="/register-teacher"
+        element={<RegisterTeacher />}
+      />
 
       <Route path="/student" element={<StudentPortal />} />
 

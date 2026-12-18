@@ -12,6 +12,16 @@ from backend.schemas.auth import (
     TeacherResponse
 )
 
+import os
+import secrets
+
+from fastapi import Request
+from sqlalchemy.exc import IntegrityError
+
+from backend.limiter import limiter
+from backend.schemas.auth import TeacherRegisterRequest
+from backend.teacher_service import register_teacher
+
 
 router = APIRouter(
     prefix="/api/auth",
@@ -60,3 +70,55 @@ def get_profile(
         "name": teacher.name,
         "email": teacher.email
     }
+    
+@router.post("/register", status_code=201)
+@limiter.limit("5/minute")
+def register(
+    request: Request,
+    data: TeacherRegisterRequest,
+    db: Session = Depends(get_db)
+):
+
+    correct_code = os.getenv("TEACHER_REGISTRATION_CODE")
+
+    if not correct_code:
+        raise HTTPException(
+            status_code=503,
+            detail="Teacher registration is disabled"
+        )
+
+    if not secrets.compare_digest(
+        data.registration_code.encode(),
+        correct_code.encode()
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid registration code"
+        )
+
+    try:
+        teacher_id = register_teacher(
+            db=db,
+            name=data.name,
+            email=str(data.email),
+            password=data.password
+        )
+
+        return {
+            "message": "Teacher registered successfully",
+            "teacher_id": teacher_id
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )

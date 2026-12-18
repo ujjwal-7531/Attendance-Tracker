@@ -5,12 +5,12 @@ from backend.models import Subject
 
 
 SUBJECTS = [
-    "Sub1",
-    "Sub2",
-    "Sub3",
-    "Sub4",
-    "Sub5",
-    "Sub6"
+    "Cyber Security",
+    "Advanced Data Mining",
+    "Soft Computing",
+    "IT in Agriculture System",
+    "English for Competitive Exams",
+    "Cryptography"
 ]
 
 

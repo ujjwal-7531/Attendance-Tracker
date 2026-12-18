@@ -13,6 +13,7 @@ import toast from "react-hot-toast";
 export default function AttendanceHistory() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [subjects, setSubjects] = useState([]);
 
   const [dateFilter, setDateFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -20,9 +21,14 @@ export default function AttendanceHistory() {
   useEffect(() => {
     const fetchHistory = async () => {
       try {
-        const response = await api.get("/attendance/history");
+        const [historyRes, subjectsRes] = await Promise.all([
+          api.get("/attendance/history"),
+          api.get("/attendance/subjects"),
+        ]);
 
-        setRecords(response.data);
+        setRecords(historyRes.data);
+        setSubjects(subjectsRes.data);
+
       } catch {
         toast.error("Unable to load attendance history");
       } finally {
@@ -40,9 +46,9 @@ export default function AttendanceHistory() {
     );
   });
 
-  const subjects = [
-    ...new Set(records.map((item) => item.subject_name)),
-  ].sort();
+  // const subjects = [
+  //   ...new Set(records.map((item) => item.subject_name)),
+  // ].sort();
 
   return (
     <div className="space-y-7">
@@ -96,8 +102,8 @@ export default function AttendanceHistory() {
             <option value="">All Subjects</option>
 
             {subjects.map((subject) => (
-              <option key={subject} value={subject}>
-                {subject}
+              <option key={subject.id} value={subject.name}>
+                {subject.name}
               </option>
             ))}
           </select>
